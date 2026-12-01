@@ -17,6 +17,7 @@
 - Том PostgreSQL в Compose монтируется в `/var/lib/postgresql`: образ 18.7 отклоняет путь `/var/lib/postgresql/data`.
 - Для pytest добавлен отдельный кластер `compose.test.yaml`: порт 5433, база и пользователь `neurokadastr_test`, свой том. Рабочий контур и `.env` он не использует.
 - Перед закрытием Foundation повторно пройдены pytest (23), Ruff и Django system check. Удалённого репозитория нет, проверка CI на сервере отложена.
+- Коммит закрытия: `e1397ee5570442517fa904f5b6651410cb8b6db0`.
 
 ### Без изменений по требованиям
 
