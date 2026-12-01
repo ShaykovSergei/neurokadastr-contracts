@@ -12,7 +12,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # Образ postgres:18+ не принимает том на /var/lib/postgresql/data.
+      # Данные кластера лежат в /var/lib/postgresql/<major>/docker.
+      - postgres_data:/var/lib/postgresql
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:

@@ -20,6 +20,32 @@ def test_python_version_is_3_13() -> None:
     assert sys.version_info[:2] == (3, 13)
 
 
+def test_python_315_cannot_start_manage_py() -> None:
+    probe = subprocess.run(
+        [
+            "py",
+            "-3.15",
+            "-c",
+            "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)",
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if probe.returncode != 0:
+        pytest.skip("Интерпретатор Python 3.15 на этой машине не установлен")
+    completed = subprocess.run(
+        ["py", "-3.15", "manage.py", "check"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode != 0
+    assert "Python 3.13" in completed.stderr
+    assert "3.15" in completed.stderr
+
+
 def test_only_django_and_health_apps_are_installed() -> None:
     labels = {model._meta.app_label for model in apps.get_models()}
     assert labels <= {"admin", "auth", "contenttypes", "sessions"}

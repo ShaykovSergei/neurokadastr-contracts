@@ -6,14 +6,15 @@ import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
-
 
 def assert_python_version() -> None:
+    """Останавливает процесс до сторонних пакетов, если серия Python не 3.13."""
     if sys.version_info[:2] != (3, 13):
         current = ".".join(str(part) for part in sys.version_info[:3])
         raise RuntimeError(
-            f"Нейрокадастр.Договоры работает на Python 3.13. Текущий интерпретатор: {current}."
+            "Нейрокадастр.Договоры работает только на Python 3.13. "
+            f"Текущий интерпретатор: {current}. "
+            "Запускайте команды через py -3.13 или активацию .venv."
         )
 
 
@@ -27,6 +28,8 @@ def load_local_env(base_dir: Path) -> None:
         return
     if os.environ.get("DJANGO_SETTINGS_MODULE", "").endswith(".test"):
         return
+    from dotenv import load_dotenv
+
     load_dotenv(base_dir / ".env")
 
 
