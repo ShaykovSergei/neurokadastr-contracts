@@ -1,0 +1,5 @@
+---
+description: DATABASE_SCHEMA
+alwaysApply: true
+---
+Следовать @docs/DATABASE_SCHEMA.md и AGENTS.md.

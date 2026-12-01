@@ -1,0 +1,5 @@
+---
+description: SECURITY_REQUIREMENTS
+alwaysApply: true
+---
+Следовать @docs/SECURITY_REQUIREMENTS.md и AGENTS.md.
