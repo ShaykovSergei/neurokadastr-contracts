@@ -1,0 +1,56 @@
+[project]
+name = "neurokadastr-contracts"
+version = "0.1.0"
+description = "Нейрокадастр.Договоры — учёт договоров кадастровых работ"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "Django>=5.2.19,<5.3",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.1",
+    "whitenoise>=6.9",
+]
+
+[project.optional-dependencies]
+prod = ["gunicorn>=23"]
+dev = [
+    "pytest>=8.3",
+    "pytest-django>=4.11",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["config", "config.settings", "apps", "apps.health"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+testpaths = ["apps"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["config", "apps", "manage.py"]
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# Кириллица в текстах проекта ожидаема.
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403"]
+"config/wsgi.py" = ["E402"]
+"config/asgi.py" = ["E402"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
+
+[tool.ruff.format]
+quote-style = "double"
+line-ending = "lf"

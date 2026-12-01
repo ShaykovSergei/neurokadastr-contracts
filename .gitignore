@@ -1,0 +1,28 @@
+# Секреты и локальное окружение
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Django и локальные данные
+staticfiles/
+media/
+*.sqlite3
+*.log
+
+# Редакторы
+.idea/
+.vscode/
