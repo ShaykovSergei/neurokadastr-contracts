@@ -145,7 +145,8 @@ SHA-256: `14F030E8F4C617EDDAEA4CED4B69C7D526B152ED624F5959442453B6132D0E31`.
 
 ## 15. Идентификатор коммита
 
-Функциональный коммит создаётся с сообщением `fix(accounts): finalize authentication and migration readiness`. Его идентификатор вписывается следующим документационным коммитом, чтобы этот файл не ссылался на хеш, которого в момент записи ещё нет.
+`bb5eb8295b2ab330d365bbb8e45c78f4a6125d7d`  
+Сообщение: `fix(accounts): finalize authentication and migration readiness`.
 
 ## 16. Таблица выполнения требований
 
