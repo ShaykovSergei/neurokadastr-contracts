@@ -171,7 +171,8 @@ Python 3.13.18, PostgreSQL 18.7, зависимости из `requirements-dev.l
 
 ## 27. Идентификатор коммита
 
-Функциональный коммит создаётся с сообщением `feat(accounts): switch working database to custom user model`. Его идентификатор вписывается следующим документационным коммитом.
+`6b4895f4228973157bfadc39719eabb8cf8b4181`  
+Сообщение: `feat(accounts): switch working database to custom user model`.
 
 ## 28. Таблица всех 40 критериев приёмки
 
@@ -211,7 +212,7 @@ Python 3.13.18, PostgreSQL 18.7, зависимости из `requirements-dev.l
 | AT-CUT-032 | PASS | `docker compose config --quiet`, код 0 |
 | AT-CUT-033 | PASS | `git diff --check` без замечаний |
 | AT-CUT-034 | PASS | README, CHANGELOG, документация и ADR 0004 обновлены |
-| AT-CUT-035 | PASS | Локальный коммит создаётся этим заданием; хеш — в разделе 27 после записи |
+| AT-CUT-035 | PASS | `6b4895f4228973157bfadc39719eabb8cf8b4181` |
 | AT-CUT-036 | PASS | Этот отчёт |
 | AT-CUT-037 | PASS | Push и merge не выполнялись |
 | AT-CUT-038 | PASS | Удалённый CI отмечен как непроверенный |
