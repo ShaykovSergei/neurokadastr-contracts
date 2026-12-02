@@ -9,11 +9,19 @@ from django.contrib.auth.models import AbstractUser
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models.functions import Lower
+from django.db.models import F
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.identity import normalize_identifier, validate_email_address, validate_username
 from apps.accounts.managers import UserManager
+
+
+class CanonicalIdentifier(models.Func):
+    """lower(btrim(normalize(value, NFKC))) — та же формула, что при записи пользователя."""
+
+    output_field = models.TextField()
+    arity = 1
+    template = "lower(btrim(normalize(%(expressions)s, NFKC)))"
 
 
 class UsernameValidator(UnicodeUsernameValidator):
@@ -52,8 +60,22 @@ class User(AbstractUser):
         verbose_name = "пользователь"
         verbose_name_plural = "пользователи"
         constraints: ClassVar[list[models.Constraint]] = [
-            models.UniqueConstraint(Lower("username"), name="accounts_user_username_ci_uniq"),
-            models.UniqueConstraint(Lower("email"), name="accounts_user_email_ci_uniq"),
+            models.UniqueConstraint(
+                CanonicalIdentifier("username"),
+                name="accounts_user_username_ci_uniq",
+            ),
+            models.UniqueConstraint(
+                CanonicalIdentifier("email"),
+                name="accounts_user_email_ci_uniq",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(username=CanonicalIdentifier(F("username"))),
+                name="accounts_user_username_canonical",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(email=CanonicalIdentifier(F("email"))),
+                name="accounts_user_email_canonical",
+            ),
             models.CheckConstraint(
                 condition=~models.Q(username__contains="@"),
                 name="accounts_user_username_no_at",

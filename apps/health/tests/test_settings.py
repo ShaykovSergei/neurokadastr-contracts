@@ -21,17 +21,20 @@ def test_python_version_is_3_13() -> None:
 
 
 def test_python_315_cannot_start_manage_py() -> None:
-    probe = subprocess.run(
-        [
-            "py",
-            "-3.15",
-            "-c",
-            "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)",
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        probe = subprocess.run(
+            [
+                "py",
+                "-3.15",
+                "-c",
+                "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        pytest.skip("Команда py на этой машине не установлена")
     if probe.returncode != 0:
         pytest.skip("Интерпретатор Python 3.15 на этой машине не установлен")
     completed = subprocess.run(

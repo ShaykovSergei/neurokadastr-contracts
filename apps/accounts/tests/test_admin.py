@@ -24,6 +24,20 @@ def test_staff_admin_can_open_user_forms_without_raw_password(client) -> None:
     assert admin.password not in changed.content.decode()
 
 
+def test_staff_without_change_permission_cannot_raise_privileges(client) -> None:
+    target = User.objects.create_user("target", "target@example.com", "secret-pass")
+    clerk = User.objects.create_user("clerk", "clerk@example.com", "secret-pass", is_staff=True)
+    client.force_login(clerk)
+    response = client.post(
+        f"/admin/accounts/user/{target.pk}/change/",
+        {"username": "target", "email": "target@example.com", "is_superuser": "on"},
+    )
+    assert response.status_code == 403
+    target.refresh_from_db()
+    assert target.is_superuser is False
+    assert target.is_staff is False
+
+
 def test_non_staff_cannot_open_admin(client) -> None:
     person = User.objects.create_user("person", "person@example.com", "secret-pass")
     client.force_login(person)

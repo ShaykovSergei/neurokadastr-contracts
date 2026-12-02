@@ -2,17 +2,25 @@
 
 from __future__ import annotations
 
-import unicodedata
-
 from django.core.exceptions import ValidationError
 from django.core.validators import EmailValidator
+from django.db import connection
+
+# Та же формула, что в ограничении PostgreSQL. Python lower() для части символов расходится.
+CANONICAL_IDENTIFIER_SQL = "lower(btrim(normalize(%s, NFKC)))"
 
 
 def normalize_identifier(value: str | None) -> str:
-    """NFKC, обрезка пробелов и нижний регистр. Пустое значение остаётся пустым."""
+    """Каноническая форма PostgreSQL: NFKC, обрезка пробелов и lower() базы."""
     if value is None:
         return ""
-    return unicodedata.normalize("NFKC", str(value)).strip().lower()
+    text = str(value)
+    if text == "":
+        return ""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT " + CANONICAL_IDENTIFIER_SQL, [text])
+        normalized = cursor.fetchone()[0]
+    return normalized or ""
 
 
 def validate_username(value: str) -> None:

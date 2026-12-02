@@ -204,6 +204,15 @@ def test_migrations_are_recorded_and_repeatable() -> None:
             """
         )
         names.update(row[0] for row in cursor.fetchall())
+        cursor.execute(
+            """
+            SELECT indexdef
+            FROM pg_indexes
+            WHERE indexname = 'accounts_user_username_ci_uniq'
+            """
+        )
+        indexdef = cursor.fetchone()[0]
     assert "accounts_user_username_ci_uniq" in names
     assert "accounts_user_email_ci_uniq" in names
     assert "accounts_user_username_no_at" in names
+    assert "normalize" in indexdef.lower()
