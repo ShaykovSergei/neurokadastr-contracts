@@ -1,6 +1,14 @@
 # Концептуальная ER-диаграмма (не финальная схема)
+
+`USER` — реализованная учётная запись `accounts.User`. Связи с организацией на этой сущности нет: членство появится отдельной моделью. Договорные сущности ниже остаются концепцией и в базу не внесены.
+
 ```mermaid
 erDiagram
+ USER {
+  uuid id PK
+  string username UK
+  string email UK
+ }
  ORGANIZATION ||--o{ CONTRACT : owns
  CONTRACT ||--o{ CONTRACT_PARTY : includes
  PARTY ||--o{ CONTRACT_PARTY : participates

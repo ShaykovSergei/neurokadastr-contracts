@@ -46,9 +46,11 @@ def test_python_315_cannot_start_manage_py() -> None:
     assert "3.15" in completed.stderr
 
 
-def test_only_django_and_health_apps_are_installed() -> None:
+def test_only_foundation_and_accounts_apps_are_installed() -> None:
+    """accounts добавлен в TASK-002.1. Договорных приложений по-прежнему нет."""
     labels = {model._meta.app_label for model in apps.get_models()}
-    assert labels <= {"admin", "auth", "contenttypes", "sessions"}
+    assert labels <= {"admin", "auth", "contenttypes", "sessions", "accounts"}
+    assert "accounts" in labels
 
 
 def test_wait_for_database_exits_without_secrets(monkeypatch: pytest.MonkeyPatch) -> None:

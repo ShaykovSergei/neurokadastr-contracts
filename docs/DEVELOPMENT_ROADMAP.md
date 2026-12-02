@@ -1,7 +1,7 @@
 # DEVELOPMENT_ROADMAP
 
 1. Foundation: окружение, Git, health, CI
-2. Core: организации, пользователи, RBAC
+2. Core: модель пользователя TASK-002.1; организации, членство и RBAC не начаты
 3. Directories: контрагенты, объекты, 27 работ
 4. Contracts: мастер и черновики
 5. Calculations: смета, оплата, сроки
