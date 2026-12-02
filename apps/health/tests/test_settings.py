@@ -85,6 +85,24 @@ def _import_settings(module: str, **overrides: str) -> subprocess.CompletedProce
     )
 
 
+def test_local_pytest_refuses_working_database_port() -> None:
+    env = os.environ.copy()
+    env["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+    env["NEUROKADASTR_SKIP_DOTENV"] = "1"
+    env["POSTGRES_PORT"] = "5432"
+    env.pop("GITHUB_ACTIONS", None)
+    completed = subprocess.run(
+        [sys.executable, "-c", "import config.settings.test"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode != 0
+    assert "5432" in completed.stderr
+
+
 def test_dev_accepts_local_placeholders() -> None:
     completed = _import_settings(
         "config.settings.dev",

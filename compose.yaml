@@ -14,7 +14,8 @@ services:
     volumes:
       # Образ postgres:18+ не принимает том на /var/lib/postgresql/data.
       # Данные кластера лежат в /var/lib/postgresql/<major>/docker.
-      - postgres_data:/var/lib/postgresql
+      # Прежний том neurokadastr-contracts_postgres_data сохранён и сюда не подключён.
+      - accounts_postgres_data:/var/lib/postgresql
     ports:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     healthcheck:
@@ -57,4 +58,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  postgres_data:
+  accounts_postgres_data:
+    name: neurokadastr-contracts_accounts_postgres_data
+    external: true
