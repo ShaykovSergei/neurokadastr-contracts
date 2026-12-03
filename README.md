@@ -28,11 +28,12 @@ Celery, Redis, DRF, HTMX, Alpine и Bootstrap остаются целевой а
 ```
 config/                 настройки, точки входа, ожидание базы
 apps/health/            проверка работоспособности
+apps/accounts/          учётная запись UUID, вход по логину или почте
 docker/entrypoint.sh    ожидание базы, необязательные миграции и статика
 compose.yaml            локальные PostgreSQL и Django
 ```
 
-Бизнес-модулей договоров, заказчиков, объектов и расчётов нет.
+Бизнес-модулей договоров, заказчиков, объектов и расчётов нет. Организации и бизнес-роли не реализованы. Модель пользователя описана в `docs/adr/0003-custom-user-model.md` и ADR 0004. Логин и почта приводятся к формуле PostgreSQL `lower(btrim(normalize(value, NFKC)))`. Рабочий контур подключён к тому `neurokadastr-contracts_accounts_postgres_data`. Прежний том `neurokadastr-contracts_postgres_data` сохранён и в Compose не смонтирован.
 
 ## Требования к машине
 
@@ -123,6 +124,14 @@ docker compose ps
 
 Том базы монтируется в `/var/lib/postgresql`. Образ `postgres:18+` не принимает прежний путь `/var/lib/postgresql/data`.
 
+2 декабря 2026 рабочий контур переключён на постоянный том `neurokadastr-contracts_accounts_postgres_data`. Это внешний том: перед первым запуском на новой машине его создают командой `docker volume create neurokadastr-contracts_accounts_postgres_data`. Прежний том `neurokadastr-contracts_postgres_data` не удалён. Порты остались `127.0.0.1:5432` и `127.0.0.1:8000`. Откат описан в `docs/adr/0004-accounts-database-cutover.md`.
+
+Первого администратора владелец создаёт сам, без передачи пароля в чат:
+
+```powershell
+docker compose exec web python manage.py createsuperuser
+```
+
 Настройки: `config.settings.dev`, `config.settings.staging`, `config.settings.prod`. Выбор — переменная `DJANGO_SETTINGS_MODULE`. Локальный `compose.yaml` всегда поднимает dev-контур и привязывает порты к `127.0.0.1`.
 
 ## Проверки
@@ -134,7 +143,7 @@ python manage.py makemigrations --check --dry-run
 pytest
 ```
 
-Pytest использует `config.settings.test` и PostgreSQL. Файл `.env` при тестах не читается. По умолчанию тесты ждут базу `neurokadastr` на `127.0.0.1:5432`, пользователя `neurokadastr` и пароль `change-me`. CI задаёт те же фиктивные значения. Это не пароль эксплуатации: staging и production его отклоняют.
+Pytest использует `config.settings.test` и PostgreSQL. Файл `.env` при тестах не читается. Локальный запуск с портом 5432 останавливается до подключения: этот порт занимает рабочая база. GitHub Actions поднимает собственный PostgreSQL и задаёт `GITHUB_ACTIONS=true`, поэтому в CI порт 5432 допустим.
 
 Локальный порт 5432 занят рабочим контуром Compose. Для повторного прогона поднят отдельный кластер `compose.test.yaml`: база и пользователь `neurokadastr_test`, пароль `test-only-not-a-secret`, порт `127.0.0.1:5433`, свой том. Рабочий том и `.env` он не использует.
 
@@ -161,4 +170,4 @@ pip-compile --generate-hashes --extra dev -o requirements-dev.lock pyproject.tom
 
 ## Что не входит в TASK-001
 
-Организации, пользователи и RBAC, справочники, договоры, сметы, документы, импорт, API этих сущностей, очереди, реальные персональные данные и деплой. Переход на собственную модель пользователя назначен на TASK-002 и описан в `docs/adr/0002-custom-user.md`. Модель в этом репозитории не создана. Следующий спринт не начинается без согласования.
+Организации и RBAC, справочники, договоры, сметы, документы, импорт, API этих сущностей, очереди, реальные персональные данные и деплой в TASK-001 не входили. Собственная модель пользователя добавлена в TASK-002.1, рабочая база переключена в TASK-002.1.2. Организации не начаты.

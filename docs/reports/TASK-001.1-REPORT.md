@@ -66,7 +66,7 @@ Pytest, Ruff и `manage.py check` сначала выполнены до пер�
 
 ## CI
 
-Файл `.github/workflows/ci.yml` по-прежнему описывает два задания: Ruff, миграции и pytest на Python 3.13 с PostgreSQL 18.7; `docker compose config --quiet` по `.env.example`. Ветка `feat/foundation` отправлена в https://github.com/ShaykovSergei/neurokadastr-contracts. Удалённый указатель `origin/feat/foundation` совпадает с `08e90e99b2af055ff67d03323fe49257d8f213aa`. Ветка `main` на сервере не изменялась. Запуск GitHub Actions после отправки не проверялся.
+Файл `.github/workflows/ci.yml` по-прежнему описывает два задания: Ruff, миграции и pytest на Python 3.13 с PostgreSQL 18.7; `docker compose config --quiet` по `.env.example`. Ветка `feat/foundation` влита в `main` коммитом `2872f9e3ec8935ca58c29ccafea2ba3cb08744a6` и отправлена в https://github.com/ShaykovSergei/neurokadastr-contracts. Указатель `origin/main` совпадает с этим коммитом. Указатель `origin/feat/foundation` остаётся на `08e90e99b2af055ff67d03323fe49257d8f213aa`. Запуск GitHub Actions после отправки не проверялся.
 
 ## Критерии приёмки
 
@@ -99,14 +99,14 @@ Pytest, Ruff и `manage.py check` сначала выполнены до пер�
 
 Просмотрены 92 файла, которые войдут в коммит, включая новые. Приватного ключа, облачного токена, адреса почты и телефона нет. Строка `BEGIN PRIVATE KEY` есть только в проверке, которая запрещает такую строку в `.env.example`. Пароли в отслеживаемых файлах — заглушки `change-me`, `test-only-not-a-secret` и `local-db-password-not-for-production`. `.env` игнорируется Git и в индекс не входит.
 
-Удалённый репозиторий: https://github.com/ShaykovSergei/neurokadastr-contracts, ветка `feat/foundation`. Workflow CI находится в этой ветке. Результат GitHub Actions после отправки не проверялся.
+Удалённый репозиторий: https://github.com/ShaykovSergei/neurokadastr-contracts. Ветка `feat/foundation` объединена с `main`: коммит объединения `2872f9e3ec8935ca58c29ccafea2ba3cb08744a6` находится на `origin/main`. Из `main` сохранена лицензия MIT, из `feat/foundation` — README проекта. Результат GitHub Actions после отправки не проверялся.
 
-Коммит закрытия: `e1397ee5570442517fa904f5b6651410cb8b6db0`, сообщение `feat: initialize NeuroKadastr Contracts foundation`. Он входит в отправленную ветку. Следующий коммит `08e90e99b2af055ff67d03323fe49257d8f213aa` записал этот идентификатор.
+Коммит закрытия: `e1397ee5570442517fa904f5b6651410cb8b6db0`, сообщение `feat: initialize NeuroKadastr Contracts foundation`. Он входит в `main`. Коммит `08e90e99b2af055ff67d03323fe49257d8f213aa` записал этот идентификатор, коммит `5aa372bdc7280e0d930875cad921a256670047e3` обновил отчёт после первой отправки.
 
 ## Что остаётся владельцу
 
 1. Обновление локального Python 3.13.3 до 3.13.17 или сборка 3.13.18. В контейнере уже 3.13.18, системный интерпретатор не менялся.
-2. Проверка GitHub Actions для ветки `feat/foundation`. Отправка выполнена, результат workflow не снимался.
+2. Проверка GitHub Actions для `main`. Объединение отправлено, результат workflow не снимался.
 3. Начало TASK-002 и реализация модели пользователя. Модель не создана. TASK-002 не начат.
 
 Контейнеры оставлены запущенными. Сейчас `http://127.0.0.1:8000/health/` обслуживает контейнер, а не прежний `runserver`. Чтобы снова поднять временный кластер, сначала выполните `docker compose stop` без ключа `-v`, затем `pg_ctl start` для каталога `%TEMP%\neurokadastr-pg\data`.

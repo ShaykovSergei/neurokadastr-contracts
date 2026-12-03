@@ -24,7 +24,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["config", "config.settings", "apps", "apps.health"]
+packages = ["config", "config.settings", "apps", "apps.accounts", "apps.health"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings.test"
@@ -45,6 +45,7 @@ ignore = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.lint.per-file-ignores]
 "config/settings/*.py" = ["F403"]
+"**/migrations/*.py" = ["E501", "RUF012"]
 "config/wsgi.py" = ["E402"]
 "config/asgi.py" = ["E402"]
 

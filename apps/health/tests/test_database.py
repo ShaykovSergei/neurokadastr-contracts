@@ -23,4 +23,4 @@ def test_migrations_create_django_tables() -> None:
         assert cursor.fetchone() == (1,)
     tables = set(connection.introspection.table_names())
     assert "django_migrations" in tables
-    assert "auth_user" in tables
+    assert "accounts_user" in tables

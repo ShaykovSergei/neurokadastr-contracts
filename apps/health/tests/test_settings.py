@@ -21,17 +21,20 @@ def test_python_version_is_3_13() -> None:
 
 
 def test_python_315_cannot_start_manage_py() -> None:
-    probe = subprocess.run(
-        [
-            "py",
-            "-3.15",
-            "-c",
-            "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)",
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        probe = subprocess.run(
+            [
+                "py",
+                "-3.15",
+                "-c",
+                "import sys; raise SystemExit(0 if sys.version_info[:2] == (3, 15) else 1)",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+    except FileNotFoundError:
+        pytest.skip("Команда py на этой машине не установлена")
     if probe.returncode != 0:
         pytest.skip("Интерпретатор Python 3.15 на этой машине не установлен")
     completed = subprocess.run(
@@ -46,9 +49,11 @@ def test_python_315_cannot_start_manage_py() -> None:
     assert "3.15" in completed.stderr
 
 
-def test_only_django_and_health_apps_are_installed() -> None:
+def test_only_foundation_and_accounts_apps_are_installed() -> None:
+    """accounts добавлен в TASK-002.1. Договорных приложений по-прежнему нет."""
     labels = {model._meta.app_label for model in apps.get_models()}
-    assert labels <= {"admin", "auth", "contenttypes", "sessions"}
+    assert labels <= {"admin", "auth", "contenttypes", "sessions", "accounts"}
+    assert "accounts" in labels
 
 
 def test_wait_for_database_exits_without_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -78,6 +83,24 @@ def _import_settings(module: str, **overrides: str) -> subprocess.CompletedProce
         text=True,
         check=False,
     )
+
+
+def test_local_pytest_refuses_working_database_port() -> None:
+    env = os.environ.copy()
+    env["DJANGO_SETTINGS_MODULE"] = "config.settings.test"
+    env["NEUROKADASTR_SKIP_DOTENV"] = "1"
+    env["POSTGRES_PORT"] = "5432"
+    env.pop("GITHUB_ACTIONS", None)
+    completed = subprocess.run(
+        [sys.executable, "-c", "import config.settings.test"],
+        cwd=ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode != 0
+    assert "5432" in completed.stderr
 
 
 def test_dev_accepts_local_placeholders() -> None:
